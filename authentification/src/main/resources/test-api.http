@@ -1,0 +1,117 @@
+### Login admin
+POST http://localhost:8081/api/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+
+> {%
+    client.global.set("admin_token", response.body.accessToken);
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+### Creation utilisateur par admin
+POST http://localhost:8081/api/user
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user",
+  "roles" : "USER,ETUDIANT"
+}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 201, "Response status is not 201");
+    });
+%}
+
+### Récupération profil utilisateur par admin
+GET http://localhost:8081/api/user/user
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+### Login du user
+POST http://localhost:8081/api/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user"
+}
+
+> {%
+    client.global.set("user_token", response.body.accessToken);
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+### Récupération profil utilisateur par lui même
+GET http://localhost:8081/api/user/user
+Authorization: Bearer {{user_token}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+
+### Test avec authent USER
+GET http://localhost:8081/api/hello
+Authorization: Bearer {{user_token}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+### Test avec authent ADMIN
+GET http://localhost:8081/api/hellochef
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}
+
+### Test sans authent : 401
+GET http://localhost:8081/api/hello
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 401, "Response status is not 401");
+    });
+%}
+
+### Test avec authent USER : 403 droit insuffisants
+GET http://localhost:8081/api/hellochef
+Authorization: Bearer {{user_token}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 403, "Response status is not 403");
+    });
+%}
+
+### Test actuator endpoint
+GET http://localhost:8081/actuator
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+%}

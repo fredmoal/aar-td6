@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: authentification
+  cloud:
+    consul:
+      discovery:
+        register: true
+      host: ${CONSUL_HOST:localhost}
+security:
+  jwt:
+    issuer: aar-authentication
+    expiration-minutes: 15
+    key:
+      public: classpath:rsaKey.public
+      private: classpath:rsaKey.private
+server:
+  port: 8081

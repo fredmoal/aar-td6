@@ -1,0 +1,9 @@
+spring:
+  cloud:
+    consul:
+      discovery:
+        register: true
+        prefer-ip-address: true
+      host: ${CONSUL_HOST:localhost}
+  application:
+    name: gateway
